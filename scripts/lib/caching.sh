@@ -165,7 +165,8 @@ WSC_CONF
         error "NGINX configuration test failed!"
         warning "Restoring backup..."
         # Find the most recent backup
-        local backup_file=$(ls -t "${nginx_site}.bak."* 2>/dev/null | head -1)
+        local backup_file
+        backup_file=$(ls -t "${nginx_site}.bak."* 2>/dev/null | head -1)
         if [[ -n "$backup_file" ]]; then
             cp "$backup_file" "$nginx_site"
             nginx -t && restart_service nginx

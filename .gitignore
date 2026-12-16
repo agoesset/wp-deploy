@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local test/scratch artifacts
+*.bak
+*.bak.*
+*.log
+tmp/
+tests/tmp/
+
+# Secrets & local env
+.env
+.env.local
+*.pem
+*.key

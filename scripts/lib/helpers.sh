@@ -204,7 +204,8 @@ enable_service() {
 #===============================================================================
 backup_file() {
     local file="$1"
-    local backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
+    local backup
+    backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
     
     if [[ -f "$file" ]]; then
         cp "$file" "$backup"

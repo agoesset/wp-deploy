@@ -6,12 +6,12 @@
 #         USAGE: ./vps-setup.sh [options]
 #
 #   DESCRIPTION: Dynamic VPS Setup Script for WordPress Hosting
-#                Based on WPBogor Meetup-08 Tutorial
+#                Originally based on WPBogor Meetup-08 Tutorial
 #
 #       OPTIONS: --help    Show help message
 #                --version Show version
 #
-#        AUTHOR: Generated from meetup-08 tutorial
+#        AUTHOR: Akah Martono and wp-deploy contributors
 #       VERSION: 1.0.0
 #===============================================================================
 
@@ -22,7 +22,9 @@ set -e
 #===============================================================================
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB_DIR="${SCRIPT_DIR}/lib"
+# shellcheck disable=SC2034  # available to sourced libs / future use
 TEMPLATES_DIR="${SCRIPT_DIR}/templates"
+# shellcheck disable=SC2034  # available to sourced libs / future use
 LOG_FILE="/var/log/vps-setup.log"
 VERSION="1.0.0"
 

@@ -3,12 +3,12 @@
 ## Ganti user dan pindah ke folder WordPress
 Ganti user dengan pemilik website
 ```bash
-sudo su mitra
+sudo su example
 ```
 
 Pindah ke folder website yang telah dibuat sebelumnya
 ```bash
-cd /home/mitra/mitra.web.id/public
+cd /home/example/example.com/public
 ```
 
 
@@ -20,12 +20,12 @@ wp core download
 
 Download WordPress terbaru
 ```bash
-wp core config --dbname=mitra_db --dbuser=mitra_user --dbpass='Workshop@WPBogor2025'
+wp core config --dbname=example_db --dbuser=example_user --dbpass='GantiDenganPasswordKuat'
 ```
 
 Install WordPress
 ```bash
-wp core install --skip-email --url=https://www.mitra.web.id --title='Workshop WPBogor' --admin_user=akah --admin_email=akah@wpbogor.org --admin_password='password'
+wp core install --skip-email --url=https://www.example.com --title='My WordPress Site' --admin_user=admin --admin_email=admin@example.com --admin_password='GantiDenganPasswordKuat'
 ```
 
 Uninstall Plugin dan Theme yang tidak diperlukan

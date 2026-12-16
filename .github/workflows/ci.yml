@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck & bats
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck bats
+
+      - name: ShellCheck
+        run: shellcheck -S warning scripts/*.sh scripts/lib/*.sh
+
+      - name: Bash syntax check
+        run: for f in scripts/*.sh scripts/lib/*.sh; do bash -n "$f"; done
+
+      - name: Unit tests (BATS)
+        run: bats scripts/tests/test_*.bats
