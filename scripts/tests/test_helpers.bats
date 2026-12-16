@@ -203,3 +203,57 @@ teardown() {
     ensure_dir "${TEST_TEMP_DIR}/a/b/c/d"
     [ -d "${TEST_TEMP_DIR}/a/b/c/d" ]
 }
+
+#===============================================================================
+# Tests for input_prompt (non-TTY / piped input)
+#===============================================================================
+@test "input_prompt: uses typed value when stdin is piped" {
+    result=$(echo "dunia.id" | input_prompt "Domain" "example.com" 2>/dev/null)
+    [ "$result" = "dunia.id" ]
+}
+
+@test "input_prompt: returns default when input is empty" {
+    result=$(echo "" | input_prompt "Domain" "example.com" 2>/dev/null)
+    [ "$result" = "example.com" ]
+}
+
+@test "input_prompt: returns empty when no default and empty input" {
+    result=$(echo "" | input_prompt "Domain" "" 2>/dev/null)
+    [ -z "$result" ]
+}
+
+@test "input_prompt: does not fail when /dev/tty is unavailable" {
+    result=$(echo "value" | input_prompt "Domain" "default" 2>/dev/null)
+    [ "$result" = "value" ]
+}
+
+#===============================================================================
+# Tests for pause
+#===============================================================================
+@test "pause: is a no-op when stdin is not a terminal" {
+    run pause < /dev/null
+    [ "$status" -eq 0 ]
+}
+
+#===============================================================================
+# Tests for select_option
+#===============================================================================
+@test "select_option: returns option for valid number" {
+    result=$(echo "2" | select_option "Pilih:" "1" "Satu" "Dua" "Tiga" 2>/dev/null)
+    [ "$result" = "Dua" ]
+}
+
+@test "select_option: uses default when input is empty" {
+    result=$(echo "" | select_option "Pilih:" "3" "Satu" "Dua" "Tiga" 2>/dev/null)
+    [ "$result" = "Tiga" ]
+}
+
+@test "select_option: reprompts on invalid number" {
+    result=$(printf '9\n1\n' | select_option "Pilih:" "2" "Satu" "Dua" 2>/dev/null)
+    [ "$result" = "Satu" ]
+}
+
+@test "select_option: reprompts on non-numeric input" {
+    result=$(printf 'abc\n2\n' | select_option "Pilih:" "1" "Satu" "Dua" 2>/dev/null)
+    [ "$result" = "Dua" ]
+}
