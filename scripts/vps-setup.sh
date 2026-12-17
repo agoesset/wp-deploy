@@ -6,12 +6,12 @@
 #         USAGE: ./vps-setup.sh [options]
 #
 #   DESCRIPTION: Dynamic VPS Setup Script for WordPress Hosting
-#                Based on WPBogor Meetup-08 Tutorial
+#                Originally based on WPBogor Meetup-08 Tutorial
 #
 #       OPTIONS: --help    Show help message
 #                --version Show version
 #
-#        AUTHOR: Generated from meetup-08 tutorial
+#        AUTHOR: Akah Martono and wp-deploy contributors
 #       VERSION: 1.0.0
 #===============================================================================
 
@@ -22,9 +22,11 @@ set -e
 #===============================================================================
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIB_DIR="${SCRIPT_DIR}/lib"
+# shellcheck disable=SC2034  # available to sourced libs / future use
 TEMPLATES_DIR="${SCRIPT_DIR}/templates"
+# shellcheck disable=SC2034  # available to sourced libs / future use
 LOG_FILE="/var/log/vps-setup.log"
-VERSION="1.0.0"
+VERSION="1.0.1"
 
 # PHP Version
 PHP_VERSION="8.3"
@@ -64,8 +66,8 @@ show_banner() {
  ║      ╚══════╝╚══════╝   ╚═╝    ╚═════╝ ╚═╝          ║
  ║                                                     ║
  ║        Dynamic VPS Setup for WordPress Hosting      ║
- ║               Based on WPBogor Tutorial             ║
- ║                       v1.0.0                        ║
+ ║               Based on WPBogor Meetup-08            ║
+ ║                       v1.0.1                        ║
  ║                                                     ║
  ╚═════════════════════════════════════════════════════╝
 EOF
@@ -82,12 +84,14 @@ show_main_menu() {
     echo -e "  ${GREEN}3.${NC} 📝 Add WordPress Site"
     echo -e "  ${GREEN}4.${NC} 🚀 Setup Caching (Redis & WP Super Cache)"
     echo -e "  ${GREEN}5.${NC} ⏰ Setup Cron"
-    echo -e "  ${GREEN}6.${NC} 📦 Full Installation (All of the above)"
+    echo -e "  ${GREEN}6.${NC} 📦 Full Installation (Security + Stack + Redis)"
     echo ""
     echo -e "  ${YELLOW}i.${NC} ℹ️  System Information"
     echo -e "  ${RED}0.${NC} 🚪 Exit"
     echo ""
     echo -e "${DIM}─────────────────────────────────────────${NC}"
+    echo -e "  ${DIM}Tip: tekan Enter tanpa mengetik untuk memakai nilai default.${NC}"
+    echo ""
 }
 
 show_security_menu() {
@@ -130,7 +134,7 @@ show_caching_menu() {
     echo ""
     echo -e "  ${GREEN}1.${NC} Install Redis Server"
     echo -e "  ${GREEN}2.${NC} Configure NGINX for WP Super Cache"
-    echo -e "  ${GREEN}3.${NC} Install All Caching Components"
+    echo -e "  ${GREEN}3.${NC} Install Redis + info WP Super Cache"
     echo ""
     echo -e "  ${RED}0.${NC} Back to Main Menu"
     echo ""
@@ -146,7 +150,7 @@ handle_security_menu() {
     while true; do
         show_banner
         show_security_menu
-        read -rp "$(echo -e "${CYAN}Pilih opsi [0-5]: ${NC}")" choice
+        choice=$(input_prompt "Pilih opsi [0-5]: " "")
 
         case $choice in
             1) setup_timezone ;;
@@ -167,7 +171,7 @@ handle_security_menu() {
 
         if [[ "$choice" != "0" ]]; then
             echo ""
-            read -rp "Press Enter to continue..."
+            pause
         fi
     done
 }
@@ -177,7 +181,7 @@ handle_webserver_menu() {
     while true; do
         show_banner
         show_webserver_menu
-        read -rp "$(echo -e "${CYAN}Pilih opsi [0-6]: ${NC}")" choice
+        choice=$(input_prompt "Pilih opsi [0-6]: " "")
 
         case $choice in
             1) install_nginx ;;
@@ -200,7 +204,7 @@ handle_webserver_menu() {
 
         if [[ "$choice" != "0" ]]; then
             echo ""
-            read -rp "Press Enter to continue..."
+            pause
         fi
     done
 }
@@ -215,11 +219,17 @@ handle_wordpress_menu() {
     # Collect site information
     local domain username db_name db_user db_pass site_title admin_user admin_email admin_pass
 
-    domain=$(input_prompt "Domain name (e.g., example.com)" "")
-    if [[ -z "$domain" ]]; then
-        error "Domain is required!"
-        return 1
-    fi
+    while true; do
+        domain=$(input_prompt "Domain name (e.g., example.com)" "")
+        if [[ -z "$domain" ]]; then
+            error "Domain is required!"
+            return 1
+        fi
+        if validate_domain "$domain"; then
+            break
+        fi
+        error "Invalid domain: ${domain} (contoh: example.com atau sub.example.co.id)"
+    done
 
     # Generate defaults based on domain
     local domain_safe="${domain//[.-]/_}"
@@ -227,22 +237,28 @@ handle_wordpress_menu() {
     username=$(input_prompt "Linux username" "${domain_safe}")
     db_name=$(input_prompt "Database name" "${domain_safe}_db")
     db_user=$(input_prompt "Database user" "${domain_safe}_user")
-    db_pass=$(input_prompt "Database password" "$(generate_password 16)")
+    db_pass=$(input_prompt "Database password (kosongkan untuk pakai default)" "$(generate_password 16)")
     site_title=$(input_prompt "Site title" "My WordPress Site")
     admin_user=$(input_prompt "Admin username" "admin")
     admin_email=$(input_prompt "Admin email" "admin@${domain}")
-    admin_pass=$(input_prompt "Admin password" "$(generate_password 16)")
+    admin_pass=$(input_prompt "Admin password (kosongkan untuk pakai default)" "$(generate_password 16)")
 
     # Confirm
     echo ""
     echo -e "${YELLOW}Please review the configuration:${NC}"
     echo -e "${DIM}─────────────────────────────────────────${NC}"
-    echo -e "  Domain:          ${CYAN}${domain}${NC}"
-    echo -e "  Username:        ${CYAN}${username}${NC}"
+    echo -e "  ${BOLD}Site${NC}"
+    echo -e "  Domain:          ${CYAN}${domain}${NC}  (https://www.${domain})"
+    echo -e "  Site Title:      ${CYAN}${site_title}${NC}"
+    echo -e "  Username:        ${CYAN}${username}${NC}  (/home/${username}/${domain})"
+    echo ""
+    echo -e "  ${BOLD}Database${NC}"
     echo -e "  Database Name:   ${CYAN}${db_name}${NC}"
     echo -e "  Database User:   ${CYAN}${db_user}${NC}"
     echo -e "  Database Pass:   ${CYAN}${db_pass}${NC}"
-    echo -e "  Site Title:      ${CYAN}${site_title}${NC}"
+    echo ""
+    echo -e "  ${BOLD}WordPress Admin${NC}"
+    echo -e "  Admin URL:       ${CYAN}https://www.${domain}/wp-admin${NC}"
     echo -e "  Admin User:      ${CYAN}${admin_user}${NC}"
     echo -e "  Admin Email:     ${CYAN}${admin_email}${NC}"
     echo -e "  Admin Pass:      ${CYAN}${admin_pass}${NC}"
@@ -252,12 +268,17 @@ handle_wordpress_menu() {
     if confirm "Proceed with this configuration?"; then
         add_wordpress_site "$domain" "$username" "$db_name" "$db_user" "$db_pass" \
                           "$site_title" "$admin_user" "$admin_email" "$admin_pass"
+
+        echo ""
+        info "Langkah selanjutnya (opsional):"
+        echo "  - Menu 4 (Caching): Redis object cache + WP Super Cache untuk ${domain}"
+        echo "  - Menu 5 (Cron): aktifkan server-side WP-Cron untuk ${domain}"
     else
         warning "Site creation cancelled."
     fi
 
     echo ""
-    read -rp "Press Enter to continue..."
+    pause
 }
 
 handle_caching_menu() {
@@ -265,13 +286,13 @@ handle_caching_menu() {
     while true; do
         show_banner
         show_caching_menu
-        read -rp "$(echo -e "${CYAN}Pilih opsi [0-3]: ${NC}")" choice
+        choice=$(input_prompt "Pilih opsi [0-3]: " "")
 
         case $choice in
             1) install_redis ;;
             2) 
                 local domain
-                domain=$(input_prompt "Domain for WP Super Cache config" "")
+                domain=$(input_prompt "Domain for WP Super Cache config (e.g., example.com)" "")
                 if [[ -n "$domain" ]]; then
                     configure_wsc_nginx "$domain"
                 fi
@@ -286,7 +307,7 @@ handle_caching_menu() {
 
         if [[ "$choice" != "0" ]]; then
             echo ""
-            read -rp "Press Enter to continue..."
+            pause
         fi
     done
 }
@@ -299,17 +320,20 @@ handle_cron_menu() {
     echo ""
 
     local username domain
-    username=$(input_prompt "Site username" "")
-    domain=$(input_prompt "Site domain" "")
+    username=$(input_prompt "Site username (Linux user, e.g., example_com)" "")
+    domain=$(input_prompt "Site domain (e.g., example.com)" "")
 
-    if [[ -n "$username" && -n "$domain" ]]; then
-        setup_wp_cron "$username" "$domain"
-    else
+    if [[ -z "$username" || -z "$domain" ]]; then
         error "Username and domain are required!"
+    elif [[ ! -d "/home/${username}/${domain}/public" ]]; then
+        error "Site not found: /home/${username}/${domain}/public"
+        info "Pastikan site sudah dibuat lewat menu 3 (Add WordPress Site)."
+    else
+        setup_wp_cron "$username" "$domain"
     fi
 
     echo ""
-    read -rp "Press Enter to continue..."
+    pause
 }
 
 show_system_info() {
@@ -320,12 +344,12 @@ show_system_info() {
     echo ""
     
     echo -e "  ${CYAN}Hostname:${NC}    $(hostname)"
-    echo -e "  ${CYAN}OS:${NC}          $(lsb_release -ds 2>/dev/null || cat /etc/os-release | grep PRETTY_NAME | cut -d'"' -f2)"
+    echo -e "  ${CYAN}OS:${NC}          $(lsb_release -ds 2>/dev/null || grep PRETTY_NAME /etc/os-release 2>/dev/null | cut -d'"' -f2 || echo unknown)"
     echo -e "  ${CYAN}Kernel:${NC}      $(uname -r)"
-    echo -e "  ${CYAN}CPU Cores:${NC}   $(nproc)"
-    echo -e "  ${CYAN}Memory:${NC}      $(free -h | awk '/^Mem:/ {print $2}')"
+    echo -e "  ${CYAN}CPU Cores:${NC}   $(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo unknown)"
+    echo -e "  ${CYAN}Memory:${NC}      $(free -h 2>/dev/null | awk '/^Mem:/ {print $2}' || echo unknown)"
     echo -e "  ${CYAN}Disk:${NC}        $(df -h / | awk 'NR==2 {print $2 " total, " $3 " used, " $4 " free"}')"
-    echo -e "  ${CYAN}Uptime:${NC}      $(uptime -p | sed 's/up //')"
+    echo -e "  ${CYAN}Uptime:${NC}      $(uptime -p 2>/dev/null | sed 's/up //' || uptime)"
     echo ""
     
     echo -e "${BOLD}Installed Services:${NC}"
@@ -339,7 +363,7 @@ show_system_info() {
     check_service_status "fail2ban"
     
     echo ""
-    read -rp "Press Enter to continue..."
+    pause
 }
 
 check_service_status() {
@@ -352,6 +376,8 @@ check_service_status() {
         else
             echo -e "  ${DIM}○${NC} ${service} ${DIM}not installed${NC}"
         fi
+    else
+        echo -e "  ${DIM}○${NC} ${service} ${DIM}systemctl tidak tersedia${NC}"
     fi
 }
 
@@ -369,6 +395,8 @@ full_installation() {
     echo "  - Security (Timezone, Updates, UFW, Fail2ban)"
     echo "  - Webserver Stack (NGINX, PHP, MariaDB, Certbot, WP-CLI)"
     echo "  - Redis for Object Caching"
+    echo ""
+    info "Belum termasuk: Add WordPress Site (menu 3) dan Setup Cron (menu 5)."
     echo ""
 
     if ! confirm "Do you want to proceed with full installation?"; then
@@ -400,7 +428,7 @@ full_installation() {
     success "  You can now add WordPress sites using option 3."
     success "═══════════════════════════════════════════════════════════"
     echo ""
-    read -rp "Press Enter to continue..."
+    pause
 }
 
 #===============================================================================
@@ -427,6 +455,9 @@ main() {
             ;;
     esac
 
+    # Clean Ctrl+C handling
+    trap 'echo ""; error "Dibatalkan oleh user."; exit 130' INT
+
     # Pre-flight checks
     check_root
     check_os
@@ -436,7 +467,7 @@ main() {
     while true; do
         show_banner
         show_main_menu
-        read -rp "$(echo -e "${CYAN}Pilih opsi [0-6, i]: ${NC}")" choice
+        choice=$(input_prompt "Pilih opsi [0-6, i]: " "")
 
         case $choice in
             1) handle_security_menu ;;
@@ -448,7 +479,7 @@ main() {
             i|I) show_system_info ;;
             0)
                 echo ""
-                success "Thank you for using VPS Setup Script!"
+                success "Terima kasih sudah memakai VPS Setup Script!"
                 echo ""
                 exit 0
                 ;;

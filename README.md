@@ -1,62 +1,58 @@
-# VPS Setup Script for WordPress Hosting
+# wp-deploy
 
-Script otomatis untuk setup VPS Ubuntu tanpa control panel untuk WordPress hosting.
+Script otomatis untuk setup VPS Ubuntu tanpa control panel sebagai WordPress hosting — LEMP stack, keamanan, SSL, caching, dan cron dari satu menu interaktif.
+
+[![CI](https://github.com/agoesset/wp-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/agoesset/wp-deploy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## ✨ Fitur
 
-- 🔐 **Security Setup** - Timezone, UFW Firewall, Fail2ban
-- 🌐 **LEMP Stack** - NGINX, PHP 8.3, MariaDB
-- 📝 **WordPress** - WP-CLI, auto install & config
-- 🚀 **Caching** - Redis Object Cache, WP Super Cache + NGINX
-- ⏰ **Cron** - Server-side WP-Cron
+- 🔐 **Security Setup** — Timezone, UFW Firewall, Fail2ban
+- 🌐 **LEMP Stack** — NGINX, PHP 8.3, MariaDB
+- 📝 **WordPress** — WP-CLI, auto install & config, per-site user + PHP-FPM pool
+- 🚀 **Caching** — Redis Object Cache, WP Super Cache + NGINX
+- ⏰ **Cron** — Server-side WP-Cron
 
 ## 📋 Requirements
 
 - Ubuntu 22.04+ / Debian 11+
 - Root access
-- Domain sudah diarahkan ke IP VPS (untuk SSL)
+- Domain yang sudah diarahkan ke IP VPS (untuk SSL)
 
 ---
 
 ## 🚀 Instalasi
 
-### Option 1: Dengan Git
+### Opsi 1: Dengan Git
 
 ```bash
-# Clone repository
 git clone https://github.com/agoesset/wp-deploy.git
 cd wp-deploy/scripts
 
-# Jalankan
 chmod +x vps-setup.sh
 sudo ./vps-setup.sh
 ```
 
-### Option 2: Tanpa Git (curl)
+### Opsi 2: Tanpa Git (curl)
 
 ```bash
-# Download semua file
 mkdir -p ~/vps-setup/lib ~/vps-setup/templates && cd ~/vps-setup
 
-# Main script
 curl -sSLO https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/vps-setup.sh
 
-# Libraries
 for f in colors helpers vps-security webserver wordpress caching; do
   curl -sSL "https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/lib/${f}.sh" -o "lib/${f}.sh"
 done
 
-# Templates
 for f in nginx.conf nginx-site.conf phpfpm-pool.conf wsc.conf; do
   curl -sSL "https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/templates/${f}" -o "templates/${f}"
 done
 
-# Jalankan
 chmod +x vps-setup.sh
 sudo ./vps-setup.sh
 ```
 
-### Option 3: One-liner
+### Opsi 3: One-liner
 
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/install.sh)
@@ -127,7 +123,36 @@ Setelah menjalankan script, Anda akan melihat menu:
 
 ---
 
-## 📁 Struktur File
+## 📁 Struktur
+
+```
+scripts/
+├── vps-setup.sh          # Script utama (menu interaktif)
+├── install.sh            # One-liner installer
+├── lib/                  # Library per topik
+│   ├── colors.sh
+│   ├── helpers.sh
+│   ├── vps-security.sh
+│   ├── webserver.sh
+│   ├── wordpress.sh
+│   └── caching.sh
+├── templates/            # Template konfigurasi
+│   ├── nginx.conf
+│   ├── nginx-site.conf
+│   ├── phpfpm-pool.conf
+│   └── wsc.conf
+└── tests/                # Unit tests (BATS)
+
+docs/                     # Panduan manual step-by-step
+├── 02-setup-and-secure-vps/
+├── 03-install-webserver/
+├── 04-add-wordpress-site/
+├── 05-caching/
+├── 06-cron-and-backup/
+└── workshop-x-files/     # File konfigurasi mentah dari workshop
+```
+
+Layout website yang dihasilkan:
 
 ```
 /home/{username}/{domain}/
@@ -139,36 +164,42 @@ Setelah menjalankan script, Anda akan melihat menu:
 
 ---
 
-## 🧪 Unit Tests
-
-Jalankan unit tests untuk memvalidasi script:
+## 🧪 Development & Testing
 
 ```bash
-cd scripts/tests
-./run_tests.sh
+# Lint
+shellcheck -S warning scripts/*.sh scripts/lib/*.sh
+
+# Unit tests — butuh BATS (https://bats-core.readthedocs.io/)
+cd scripts/tests && ./run_tests.sh
+# atau: bats scripts/tests/test_*.bats
 ```
 
-Membutuhkan [BATS](https://bats-core.readthedocs.io/) testing framework.
+CI (GitHub Actions) menjalankan shellcheck dan semua unit test di setiap push/PR ke `main`.
+
+Mau ikut kontribusi? Baca [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## 📚 Dokumentasi Lengkap
 
-Lihat folder dokumentasi untuk panduan manual step-by-step:
+Panduan manual step-by-step ada di folder [`docs/`](docs/):
 
-- `01-intro/` - Pengenalan
-- `02-setup-and-secure-vps/` - Setup keamanan VPS
-- `03-install-webserver/` - Install LEMP stack
-- `04-add-wordpress-site/` - Menambah site WordPress
-- `05-caching/` - Setup caching
-- `06-cron-and-backup/` - Setup cron
+- `docs/02-setup-and-secure-vps/` — Setup keamanan VPS
+- `docs/03-install-webserver/` — Install LEMP stack
+- `docs/04-add-wordpress-site/` — Menambah site WordPress
+- `docs/05-caching/` — Setup caching
+- `docs/06-cron-and-backup/` — Setup cron
+
+> Contoh domain `example.com`, IP `203.0.113.10`, dan password di dokumentasi adalah placeholder — ganti dengan milik Anda sendiri.
 
 ---
 
 ## 🤝 Credits
 
-Berdasarkan materi **WPBogor Meetup-08** Workshop.
+- Berawal dari materi **WPBogor Meetup-08** Workshop oleh [Akah Martono](https://github.com/agoesset)
+- Semua [contributors](https://github.com/agoesset/wp-deploy/graphs/contributors)
 
 ## 📄 License
 
-MIT License
+[MIT](LICENSE)

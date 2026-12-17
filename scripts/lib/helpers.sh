@@ -68,30 +68,6 @@ confirm() {
 }
 
 #===============================================================================
-# Input prompt with default value
-#===============================================================================
-input_prompt() {
-    local message="$1"
-    local default="$2"
-    local response
-
-    # Use /dev/tty for prompt display to avoid capture by subshell
-    if [[ -n "$default" ]]; then
-        echo -ne "${CYAN}${message}${NC} [${DIM}${default}${NC}]: " >/dev/tty
-    else
-        echo -ne "${CYAN}${message}${NC}: " >/dev/tty
-    fi
-
-    read -r response </dev/tty
-
-    if [[ -z "$response" ]]; then
-        echo "$default"
-    else
-        echo "$response"
-    fi
-}
-
-#===============================================================================
 # Password input (hidden)
 #===============================================================================
 password_prompt() {
@@ -204,7 +180,8 @@ enable_service() {
 #===============================================================================
 backup_file() {
     local file="$1"
-    local backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
+    local backup
+    backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
     
     if [[ -f "$file" ]]; then
         cp "$file" "$backup"
@@ -263,5 +240,73 @@ ensure_dir() {
     
     if [[ -n "$owner" ]]; then
         chown -R "$owner:$owner" "$dir"
+    fi
+}
+
+#===============================================================================
+# Pause until Enter (interactive only; no-op when stdin is not a terminal)
+#===============================================================================
+pause() {
+    local message="${1:-Press Enter to continue...}"
+
+    if [[ ! -t 0 ]]; then
+        return 0
+    fi
+    read -rp "${DIM}${message}${NC}" _
+}
+
+#===============================================================================
+# Select a value from a list of options (numbered menu, validated input)
+#===============================================================================
+#  Usage: select_option "Prompt" "default_number" "opt1" "opt2" ...
+select_option() {
+    local message="$1"
+    local default="$2"
+    shift 2
+    local options=("$@")
+    local i choice
+
+    echo -e "${BOLD}${message}${NC}" >&2
+    for i in "${!options[@]}"; do
+        echo -e "  ${GREEN}$((i + 1)).${NC} ${options[$i]}" >&2
+    done
+    echo "" >&2
+
+    while true; do
+        choice=$(input_prompt "Pilih nomor" "$default")
+        if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#options[@]} )); then
+            echo "${options[$((choice - 1))]}"
+            return 0
+        fi
+        error "Pilihan tidak valid: ${choice}"
+    done
+}
+
+#===============================================================================
+# Input prompt with default value
+#===============================================================================
+input_prompt() {
+    local message="$1"
+    local default="$2"
+    local response=""
+
+    if [[ -n "$default" ]]; then
+        echo -ne "${CYAN}${message}${NC} [${DIM}${default}${NC}]: " >&2
+    else
+        echo -ne "${CYAN}${message}${NC}: " >&2
+    fi
+
+    if [[ -t 0 ]]; then
+        read -r response
+    elif { true </dev/tty; } 2>/dev/null; then
+        read -r response </dev/tty
+    else
+        read -r response
+    fi
+
+    if [[ -z "$response" ]]; then
+        echo "$default"
+    else
+        echo "$response"
     fi
 }

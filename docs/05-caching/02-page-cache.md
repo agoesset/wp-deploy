@@ -16,7 +16,7 @@ sudo nano /etc/nginx/inc/wsc.conf
 
 Include file wsc.conf pada konfigurasi web
 ```bash
-sudo nano /etc/nginx/sites-available/mitra.web.id
+sudo nano /etc/nginx/sites-available/example.com
 ```
 
 Ganti bagian block "location / {" dengan:
