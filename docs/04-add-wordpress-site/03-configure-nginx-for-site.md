@@ -4,14 +4,14 @@
 Sebelum request certificate pastikan A record pada domain sudah diarahkan ke IP VPS
 Buat sertifikat let's encrypt:
 ```bash
-sudo certbot --nginx certonly -d mitra.web.id -d www.mitra.web.id
+sudo certbot --nginx certonly -d example.com -d www.example.com
 ```
 
 
 ## Add nginx config for site
 Buat konfigurasi nginx untuk website yang ingin dibuat:
 ```bash
-sudo nano /etc/nginx/sites-available/mitra.web.id
+sudo nano /etc/nginx/sites-available/example.com
 ```
 
 Isi dengan konfigurasi berikut:
@@ -21,15 +21,15 @@ server {
     listen [::]:443 ssl;
     http2 on;
 
-    server_name www.mitra.web.id;
+    server_name www.example.com;
 
-    ssl_certificate /etc/letsencrypt/live/mitra.web.id/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/mitra.web.id/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
-    access_log /home/mitra/mitra.web.id/logs/access.log;
-    error_log /home/mitra/mitra.web.id/logs/error.log;
+    access_log /home/example/example.com/logs/access.log;
+    error_log /home/example/example.com/logs/error.log;
 
-    root /home/mitra/mitra.web.id/public/;
+    root /home/example/example.com/public/;
     index index.php;
 
     location / {
@@ -39,7 +39,7 @@ server {
     location ~ \.php$ {
         try_files $uri =404;
         fastcgi_split_path_info ^(.+\.php)(/.+)$;
-        fastcgi_pass unix:/run/php/php-mitra.sock;
+        fastcgi_pass unix:/run/php/php-example.sock;
         fastcgi_index index.php;
         include fastcgi.conf;
     }
@@ -50,28 +50,28 @@ server {
     listen [::]:443 ssl;
     http2 on;
 
-    server_name mitra.web.id;
+    server_name example.com;
 
-    ssl_certificate /etc/letsencrypt/live/mitra.web.id/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/mitra.web.id/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
 
-    return 301 https://www.mitra.web.id$request_uri;
+    return 301 https://www.example.com$request_uri;
 }
 
 server {
     listen 80;
     listen [::]:80;
 
-    server_name mitra.web.id www.mitra.web.id;
+    server_name example.com www.example.com;
 
-    return 301 https://www.mitra.web.id$request_uri;
+    return 301 https://www.example.com$request_uri;
 }
 ```
 
 
 Buat symlink ke sites-enabled
 ```bash
-sudo ln -s /etc/nginx/sites-available/mitra.web.id /etc/nginx/sites-enabled/mitra.web.id
+sudo ln -s /etc/nginx/sites-available/example.com /etc/nginx/sites-enabled/example.com
 ```
 
 ## Restart nginx

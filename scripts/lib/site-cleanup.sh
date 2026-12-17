@@ -10,6 +10,23 @@ delete_wordpress_site() {
     local delete_db="${4:-true}"
     local delete_ssl="${5:-true}"
 
+    # Safety guards: never delete a site without valid identifiers,
+    # and never allow destructive deletion of critical system users.
+    if [[ -z "$domain" || -z "$username" ]]; then
+        error "Domain and username are required for site deletion"
+        return 1
+    fi
+    case "$username" in
+        root|www-data|mysql|redis|nobody|daemon|bin|sys|sync|mariadb)
+            error "Refusing to delete protected system user: ${username}"
+            return 1
+            ;;
+    esac
+    if [[ ! "$username" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ ]]; then
+        error "Invalid username: ${username}"
+        return 1
+    fi
+
     header "Deleting WordPress Site: ${domain}"
 
     # Step 1: Stop services accessing the site

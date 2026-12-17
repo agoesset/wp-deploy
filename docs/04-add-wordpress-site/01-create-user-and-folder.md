@@ -1,23 +1,50 @@
-# Create PHP-FPM Pool
+# Create User and Folder
+
+## Create User
+Buat user untuk website yang ingin kita buat
+```bash
+sudo useradd example
+```
+
+Masukkan user tersebut ke group www-data
+```bash
+sudo usermod -a -G example www-data
+```
+
+## Create Folder
+Buat folder untuk website yang ingin kita buat
+```bash
+sudo mkdir -p /home/example/domain.com/public
+sudo mkdir -p /home/example/domain.com/logs
+```
+
+Jadikan user yang kita buat sebelumnya sebegai pemilik folder
+```bash
+sudo chown -R example:example /home/example
+```
+
+Ganti _example_ dengan user yang ingin dibuat
+Ganti _domain.com_ dengan domai yang ingin digunakan
+
+## Buat PHP-FPM Pool
 
 Jika masih ada default pool, dihapus/rename saja
 ```bash
 sudo mv /etc/php/8.3/fpm/pool.d/www.conf /etc/php/8.3/fpm/pool.d/www.conf.bak
 ```
 
-## Create PHP-FPM Pool Config
 Buat file PHP-FPM pool menggunakan nano
 ```bash
-sudo nano /etc/php/8.3/fpm/pool.d/mitra.conf
+sudo nano /etc/php/8.3/fpm/pool.d/example.conf
 ```
 
 Isi dengan config berikut:
 ```ssh_conf
-[mitra]
-user = mitra
-group = mitra
+[example]
+user = example
+group = example
 
-listen = /run/php/php-mitra.sock
+listen = /run/php/php-example.sock
 
 listen.owner = www-data
 listen.group = www-data

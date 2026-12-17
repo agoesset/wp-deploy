@@ -11,31 +11,19 @@ setup_timezone() {
 
     info "Current timezone: $(timedatectl show --property=Timezone --value 2>/dev/null || cat /etc/timezone)"
 
-    echo ""
-    echo "Common timezones:"
-    echo "  1. Asia/Jakarta (WIB)"
-    echo "  2. Asia/Makassar (WITA)"
-    echo "  3. Asia/Jayapura (WIT)"
-    echo "  4. UTC"
-    echo "  5. Custom"
-    echo ""
-
-    local choice
-    read -rp "$(echo -e "${CYAN}Select timezone [1-5]: ${NC}")" choice
-
     local timezone
-    case $choice in
-        1) timezone="Asia/Jakarta" ;;
-        2) timezone="Asia/Makassar" ;;
-        3) timezone="Asia/Jayapura" ;;
-        4) timezone="UTC" ;;
-        5)
-            timezone=$(input_prompt "Enter timezone (e.g., Asia/Singapore)" "Asia/Jakarta")
-            ;;
-        *)
-            timezone="Asia/Jakarta"
-            ;;
-    esac
+    timezone=$(select_option "Pilih timezone:" "1" \
+        "Asia/Jakarta (WIB)" \
+        "Asia/Makassar (WITA)" \
+        "Asia/Jayapura (WIT)" \
+        "UTC" \
+        "Custom...")
+
+    if [[ "$timezone" == "Custom..." ]]; then
+        timezone=$(input_prompt "Enter timezone (e.g., Asia/Singapore)" "Asia/Jakarta")
+    else
+        timezone="${timezone%% *}"
+    fi
 
     step "Setting timezone to ${timezone}..."
     timedatectl set-timezone "$timezone"
