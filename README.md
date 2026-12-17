@@ -81,6 +81,21 @@ Setelah menjalankan script, Anda akan melihat menu:
   0. 🚪 Exit
 ```
 
+### 🖼️ Screenshot
+
+<p align="center">
+  <img src="assets/screenshots/main-menu.png" alt="Main menu wp-deploy" width="860">
+</p>
+
+<p align="center">
+  <em>Main menu — sinkron dengan script (v1.0.1)</em>
+</p>
+
+| Menu | Screenshot |
+|------|------------|
+| 🔐 Security Setup | <img src="assets/screenshots/security-menu.png" alt="Security menu" width="380"> |
+| 📝 Add WordPress Site | <img src="assets/screenshots/add-wordpress-site.png" alt="Add WordPress Site flow" width="380"> |
+
 ### Urutan Instalasi yang Direkomendasikan
 
 | Step | Menu | Deskripsi |
