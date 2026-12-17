@@ -204,7 +204,8 @@ enable_service() {
 #===============================================================================
 backup_file() {
     local file="$1"
-    local backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
+    local backup
+    backup="${file}.bak.$(date +%Y%m%d%H%M%S)"
     
     if [[ -f "$file" ]]; then
         cp "$file" "$backup"
@@ -234,15 +235,10 @@ is_subdomain() {
     IFS='.' read -ra parts <<< "$domain"
     local part_count=${#parts[@]}
     
-    # Build TLD from last parts
-    local tld=""
-    local tld_found=false
-    
     # Check for second-level TLDs (e.g., co.id, my.id, com.au)
     if [[ $part_count -ge 3 ]]; then
         local tld_candidate="${parts[-2]}.${parts[-1]}"
         if [[ "$tld_candidate" =~ ^($second_level_tlds)$ ]]; then
-            tld_found=true
             # For second-level TLDs:
             # 3 parts = root domain (example.co.id)
             # 4+ parts = subdomain (blog.example.co.id)

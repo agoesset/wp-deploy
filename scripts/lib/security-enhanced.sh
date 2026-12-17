@@ -157,7 +157,7 @@ failregex = ^\s*\S+\s+\S+\s+\S+\s+\[.*\]\s+"POST /wp-login.php.*" 200
             ^\s*\S+\s+\S+\s+\S+\s+\[.*\]\s+"POST /wp-admin/admin-ajax.php.*" 403
 
 ignoreregex =
-FAIL2BAN_FILTER
+WP_FILTER
 
     # Add WordPress jail
     cat >> /etc/fail2ban/jail.local << 'WP_JAIL'

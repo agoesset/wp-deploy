@@ -1,3 +1,4 @@
+#!/bin/bash
 #===============================================================================
 # Delete WordPress Site (Complete Cleanup)
 # Removes: user, folders, PHP-FPM pool, NGINX config, database, SSL cert

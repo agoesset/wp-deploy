@@ -50,7 +50,8 @@ generate_ssh_key() {
     
     # Generate key
     step "Generating ED25519 SSH key pair..."
-    local key_comment="${username}@$(hostname)-$(date +%Y%m%d)"
+    local key_comment
+    key_comment="${username}@$(hostname)-$(date +%Y%m%d)"
     
     if [[ "$username" == "root" ]]; then
         ssh-keygen -t ed25519 -f "$key_file" -N "" -C "$key_comment" 2>/dev/null
@@ -94,7 +95,12 @@ generate_ssh_key() {
     echo ""
     
     # Save instructions
-    local key_backup="${key_file}.backup-$(date +%Y%m%d-%H%M%S).txt"
+    local key_backup
+    key_backup="${key_file}.backup-$(date +%Y%m%d-%H%M%S).txt"
+    local server_hostname
+    server_hostname=$(hostname 2>/dev/null || echo "server")
+    local server_ip
+    server_ip=$(curl -s ifconfig.me 2>/dev/null || echo "YOUR-SERVER-IP")
     cat > "$key_backup" << EOF
 SSH PRIVATE KEY BACKUP FOR ${username}@$(hostname)
 Generated: $(date)
@@ -109,7 +115,7 @@ $(cat "${key_file}.pub")
 1. Copy the private key above (lines between BEGIN/END OPENSSH PRIVATE KEY)
 2. Save to your local machine as: ~/.ssh/${username}_$(hostname)
 3. Set permissions: chmod 600 ~/.ssh/${username}_$(hostname)
-4. Connect with: ssh -i ~/.ssh/${hostname} ${username}@$(curl -s ifconfig.me 2>/dev/null || echo "YOUR-SERVER-IP")
+4. Connect with: ssh -i ~/.ssh/${username}_${server_hostname} ${username}@${server_ip}
 
 === SECURITY NOTES ===
 - Never share this private key
@@ -307,7 +313,14 @@ remove_ssh_key() {
     case $choice in
         1)
             echo ""
-            ls -1 "$key_dir"/id_* 2>/dev/null | grep -v '\.pub$' || echo "No private keys found"
+            local _priv_found=false
+            for _k in "$key_dir"/id_*; do
+                [[ -f "$_k" ]] || continue
+                [[ "$_k" =~ \.pub$ ]] && continue
+                echo "  $(basename "$_k")"
+                _priv_found=true
+            done
+            [[ "$_priv_found" == false ]] && echo "No private keys found"
             echo ""
             local key_name
             read -rp "$(echo -e "${CYAN}Key filename to remove: ${NC}")" key_name
