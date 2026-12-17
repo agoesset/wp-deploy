@@ -11,6 +11,7 @@ export BLUE='\033[0;34m'
 export PURPLE='\033[0;35m'
 export CYAN='\033[0;36m'
 export WHITE='\033[0;37m'
+export MAGENTA='\033[0;35m'
 
 # Bold Colors
 export BOLD='\033[1m'
