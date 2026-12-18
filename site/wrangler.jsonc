@@ -1,10 +1,10 @@
 {
     "$schema": "../node_modules/wrangler/config-schema.json",
-    "name": "wp-deploy-landing",
+    "name": "wp-setup",
     "compatibility_date": "2026-12-18",
     "workers_dev": true,
     "routes": [
-        { "pattern": "wp-deploy.aguss.id", "custom_domain": true }
+        { "pattern": "wp-setup.aguss.id", "custom_domain": true }
     ],
     "assets": {
         "directory": ".",

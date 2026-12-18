@@ -175,7 +175,7 @@ site/                     # Landing page statis (HTML + CSS, tanpa build step)
 
 ### 🌐 Landing Page
 
-Landing page statis ada di [`site/`](site/) — cukup buka `site/index.html` atau serve dengan `python3 -m http.server` di folder tersebut. Untuk deploy ke Cloudflare Workers (custom domain `wp-deploy.aguss.id`), sesuaikan `name` dan `routes` di `site/wrangler.jsonc` lalu jalankan `npx wrangler deploy` dari folder `site/`.
+Landing page statis ada di [`site/`](site/) — cukup buka `site/index.html` atau serve dengan `python3 -m http.server` di folder tersebut. Untuk deploy ke [wp-setup.aguss.id](https://wp-setup.aguss.id/) di Cloudflare Workers, jalankan `npx wrangler deploy --config site/wrangler.jsonc` dari root repo.
 
 Layout website yang dihasilkan:
 
