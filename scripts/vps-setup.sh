@@ -11,7 +11,7 @@
 #       OPTIONS: --help    Show help message
 #                --version Show version
 #
-#        AUTHOR: Akah Martono and wp-deploy contributors
+#        AUTHOR: Akah Martono and wp-setup contributors
 #       VERSION: 1.0.0
 #===============================================================================
 

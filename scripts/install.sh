@@ -5,7 +5,7 @@
 
 set -e
 
-REPO_URL="https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts"
+REPO_URL="https://raw.githubusercontent.com/agoesset/wp-setup/main/scripts"
 INSTALL_DIR="${HOME}/vps-setup"
 
 echo ""
@@ -25,7 +25,7 @@ curl -sSL "${REPO_URL}/vps-setup.sh" -o vps-setup.sh
 
 # Download libraries
 echo "[3/4] Downloading libraries..."
-for lib in colors helpers vps-security webserver wordpress caching; do
+for lib in colors helpers rollback vps-security webserver wordpress caching site-cleanup performance security-enhanced ssh-keys; do
     curl -sSL "${REPO_URL}/lib/${lib}.sh" -o "lib/${lib}.sh"
 done
 

@@ -1,4 +1,4 @@
-# Contributing to wp-deploy
+# Contributing to wp-setup
 
 Terima kasih sudah mau ikut kontribusi! Repo ini adalah script bash untuk setup VPS WordPress hosting. Semua kontribusi welcome: bug report, dokumentasi, perbaikan script, atau fitur baru.
 
@@ -17,8 +17,8 @@ Dokumentasi boleh Bahasa Indonesia (seperti dokumen lain di repo ini). Kode: kom
 
 ```bash
 # Clone
-git clone https://github.com/agoesset/wp-deploy.git
-cd wp-deploy
+git clone https://github.com/agoesset/wp-setup.git
+cd wp-setup
 
 # Install tools (macOS)
 brew install shellcheck bats-core

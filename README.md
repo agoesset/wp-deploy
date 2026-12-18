@@ -1,8 +1,8 @@
-# wp-deploy
+# wp-setup
 
 Script otomatis untuk setup VPS Ubuntu tanpa control panel sebagai WordPress hosting — LEMP stack, keamanan, SSL, caching, dan cron dari satu menu interaktif.
 
-[![CI](https://github.com/agoesset/wp-deploy/actions/workflows/ci.yml/badge.svg)](https://github.com/agoesset/wp-deploy/actions/workflows/ci.yml)
+[![CI](https://github.com/agoesset/wp-setup/actions/workflows/ci.yml/badge.svg)](https://github.com/agoesset/wp-setup/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## ✨ Fitur
@@ -26,8 +26,8 @@ Script otomatis untuk setup VPS Ubuntu tanpa control panel sebagai WordPress hos
 ### Opsi 1: Dengan Git
 
 ```bash
-git clone https://github.com/agoesset/wp-deploy.git
-cd wp-deploy/scripts
+git clone https://github.com/agoesset/wp-setup.git
+cd wp-setup/scripts
 
 chmod +x vps-setup.sh
 sudo ./vps-setup.sh
@@ -38,14 +38,14 @@ sudo ./vps-setup.sh
 ```bash
 mkdir -p ~/vps-setup/lib ~/vps-setup/templates && cd ~/vps-setup
 
-curl -sSLO https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/vps-setup.sh
+curl -sSLO https://raw.githubusercontent.com/agoesset/wp-setup/main/scripts/vps-setup.sh
 
-for f in colors helpers vps-security webserver wordpress caching; do
-  curl -sSL "https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/lib/${f}.sh" -o "lib/${f}.sh"
+for f in colors helpers rollback vps-security webserver wordpress caching site-cleanup performance security-enhanced ssh-keys; do
+  curl -sSL "https://raw.githubusercontent.com/agoesset/wp-setup/main/scripts/lib/${f}.sh" -o "lib/${f}.sh"
 done
 
 for f in nginx.conf nginx-site.conf phpfpm-pool.conf wsc.conf; do
-  curl -sSL "https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/templates/${f}" -o "templates/${f}"
+  curl -sSL "https://raw.githubusercontent.com/agoesset/wp-setup/main/scripts/templates/${f}" -o "templates/${f}"
 done
 
 chmod +x vps-setup.sh
@@ -55,7 +55,7 @@ sudo ./vps-setup.sh
 ### Opsi 3: One-liner
 
 ```bash
-bash <(curl -sSL https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/install.sh)
+bash <(curl -sSL https://raw.githubusercontent.com/agoesset/wp-setup/main/scripts/install.sh)
 ```
 
 ---
@@ -84,7 +84,7 @@ Setelah menjalankan script, Anda akan melihat menu:
 ### 🖼️ Screenshot
 
 <p align="center">
-  <img src="assets/screenshots/main-menu.png" alt="Main menu wp-deploy" width="860">
+  <img src="assets/screenshots/main-menu.png" alt="Main menu wp-setup" width="860">
 </p>
 
 <p align="center">
@@ -223,7 +223,7 @@ Panduan manual step-by-step ada di folder [`docs/`](docs/):
 ## 🤝 Credits
 
 - Berawal dari materi **WPBogor Meetup-08** Workshop oleh [Akah Martono](https://github.com/agoesset)
-- Semua [contributors](https://github.com/agoesset/wp-deploy/graphs/contributors)
+- Semua [contributors](https://github.com/agoesset/wp-setup/graphs/contributors)
 
 ## 📄 License
 
