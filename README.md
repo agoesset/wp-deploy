@@ -165,7 +165,17 @@ docs/                     # Panduan manual step-by-step
 ├── 05-caching/
 ├── 06-cron-and-backup/
 └── workshop-x-files/     # File konfigurasi mentah dari workshop
+
+site/                     # Landing page statis (HTML + CSS, tanpa build step)
+├── index.html
+├── style.css
+├── wrangler.jsonc        # Config deploy Cloudflare Workers assets
+└── assets/               # Logo, ikon, screenshot, maskot
 ```
+
+### 🌐 Landing Page
+
+Landing page statis ada di [`site/`](site/) — cukup buka `site/index.html` atau serve dengan `python3 -m http.server` di folder tersebut. Untuk deploy ke Cloudflare Workers (custom domain `wp-deploy.aguss.id`), sesuaikan `name` dan `routes` di `site/wrangler.jsonc` lalu jalankan `npx wrangler deploy` dari folder `site/`.
 
 Layout website yang dihasilkan:
 
