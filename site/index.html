@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#181818" />
+        <title>wp-deploy — VPS WordPress hosting dari satu menu</title>
+        <meta name="description" content="Setup VPS Ubuntu tanpa control panel sebagai hosting WordPress — LEMP stack, keamanan, SSL, caching, dan cron dari satu menu interaktif." />
+        <link rel="canonical" href="https://wp-deploy.aguss.id/" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+        <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+        <meta property="og:title" content="wp-deploy — VPS WordPress hosting dari satu menu" />
+        <meta property="og:description" content="Script otomatis setup VPS Ubuntu sebagai hosting WordPress: NGINX, PHP 8.3, MariaDB, SSL, Redis, dan WP Super Cache." />
+        <meta property="og:url" content="https://wp-deploy.aguss.id/" />
+        <meta property="og:type" content="website" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body class="landing-page">
+        <header class="landing-header">
+            <div class="landing-container landing-header-inner">
+                <a class="landing-brand" href="/" aria-label="wp-deploy, halaman utama">
+                    <img src="assets/logo.svg" alt="" width="32" height="32" />
+                    <span>wp-deploy</span>
+                </a>
+                <nav class="landing-nav" aria-label="Navigasi halaman utama">
+                    <a href="#fitur">Fitur</a>
+                    <a href="#cara-mulai">Cara mulai</a>
+                    <a class="landing-nav-github" href="https://github.com/agoesset/wp-deploy" aria-label="Repositori wp-deploy di GitHub" title="GitHub">
+                        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                            <path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/>
+                        </svg>
+                    </a>
+                    <a class="landing-nav-cta" href="https://github.com/agoesset/wp-deploy">Lihat di GitHub</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="landing-container">
+            <section class="landing-hero" aria-labelledby="landing-title">
+                <div class="landing-copy">
+                    <h1 id="landing-title">VPS siap jadi <span>hosting WordPress.</span></h1>
+                    <p>Install VPS Ubuntu tanpa control panel, lalu jalankan satu script. NGINX, PHP 8.3, MariaDB, SSL Let's Encrypt, Redis, dan WP Super Cache — semua lewat menu yang jelas. Tanpa panel, tanpa ribet.</p>
+                    <div class="landing-actions">
+                        <a class="landing-primary" href="#cara-mulai">Mulai instalasi <span class="landing-primary-arrow" aria-hidden="true"></span></a>
+                        <a class="landing-secondary" href="https://github.com/agoesset/wp-deploy">Baca di GitHub</a>
+                    </div>
+                    <p class="landing-start-note">Ubuntu 22.04+ / Debian 11+ · butuh akses root · MIT License</p>
+                </div>
+
+                <figure class="landing-preview">
+                    <figcaption class="landing-preview-caption">Terminal — VPS Setup</figcaption>
+                    <p class="landing-preview-label">Menu utama</p>
+                    <p class="landing-preview-total">wp-deploy v1.0.1</p>
+                    <ul class="landing-menu" aria-label="Contoh menu utama">
+                        <li style="--bar-height: 92%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">🔐</small><em>Security</em></li>
+                        <li style="--bar-height: 78%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">🌐</small><em>Stack</em></li>
+                        <li style="--bar-height: 100%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">📝</small><em>Site</em></li>
+                        <li style="--bar-height: 61%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">🚀</small><em>Cache</em></li>
+                        <li style="--bar-height: 48%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">⚡</small><em>Tune</em></li>
+                        <li style="--bar-height: 71%"><span class="landing-menu-track" aria-hidden="true"></span><small aria-hidden="true">🛡️</small><em>Harden</em></li>
+                    </ul>
+                </figure>
+            </section>
+
+            <section class="landing-section landing-split" aria-labelledby="landing-habit">
+                <div class="landing-section-copy">
+                    <h2 id="landing-habit">Dari VPS kosong sampai site online dalam satu sesi.</h2>
+                    <p>Biasanya setup LEMP + WordPress butuh belasan langkah manual: instal paket, tulis vhost, atur PHP-FPM pool, buat database, pasang SSL, lalu konfigurasi cache. wp-deploy menyatukan semuanya dalam satu menu interaktif.</p>
+                    <p>Setiap langkah idempoten — aman dijalankan ulang. Multi-site didukung: tambah domain baru kapan saja dengan user Linux, pool, database, dan vhost sendiri.</p>
+                </div>
+                <figure class="landing-receipt">
+                    <figcaption>Yang dijalankan script</figcaption>
+                    <ul>
+                        <li>
+                            <span class="landing-receipt-icon">1</span>
+                            <div><strong>Security</strong><small>Timezone, update paket, UFW, Fail2ban</small></div>
+                            <span class="landing-receipt-amount">Menu 1</span>
+                        </li>
+                        <li>
+                            <span class="landing-receipt-icon">2</span>
+                            <div><strong>LEMP Stack</strong><small>NGINX, PHP 8.3-FPM, MariaDB, Certbot, WP-CLI</small></div>
+                            <span class="landing-receipt-amount">Menu 2</span>
+                        </li>
+                        <li>
+                            <span class="landing-receipt-icon">3</span>
+                            <div><strong>WordPress Site</strong><small>User per-site, PHP-FPM pool, vhost SSL, database</small></div>
+                            <span class="landing-receipt-amount">Menu 3</span>
+                        </li>
+                        <li>
+                            <span class="landing-receipt-icon">4</span>
+                            <div><strong>Caching &amp; Cron</strong><small>Redis Object Cache, WP Super Cache, WP-Cron server-side</small></div>
+                            <span class="landing-receipt-amount">Menu 4–5</span>
+                        </li>
+                    </ul>
+                    <div class="landing-receipt-total">
+                        <span>Hasil akhir</span>
+                        <strong>1 perintah</strong>
+                    </div>
+                </figure>
+            </section>
+
+            <section class="landing-section" id="fitur" aria-labelledby="landing-fit">
+                <div class="landing-section-copy">
+                    <h2 id="landing-fit">Ngobrol langsung dengan senjata utamanya.</h2>
+                    <p>Semua yang dibutuhkan hosting WordPress nyata — bukan sekadar install paket.</p>
+                </div>
+                <div class="landing-features">
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-security.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Security &amp; Hardening</h3>
+                        <p>UFW, Fail2ban (SSH + WordPress login), hardening SSH, auto-updates, audit keamanan, dan hardening database.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-stack.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>LEMP + WordPress</h3>
+                        <p>NGINX dari PPA ondrej, PHP 8.3-FPM, MariaDB, Certbot, WP-CLI. Tambah site: user, pool, vhost SSL, database, otomatis.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-speed.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Cache &amp; Performance</h3>
+                        <p>Redis Object Cache, WP Super Cache + rule NGINX, auto-tuning PHP-FPM sesuai RAM/CPU VPS.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-ssh.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>SSH Key Management</h3>
+                        <p>Generate key pair langsung di server, import public key, list, dan hapus — tanpa keluar dari menu.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-rollback.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Rollback &amp; Validasi</h3>
+                        <p>Cek DNS, validasi SSL, input tervalidasi, dan rollback otomatis bila langkah instalasi gagal di tengah jalan.</p>
+                    </article>
+                    <article class="landing-feature">
+                        <img class="landing-feature-icon" src="assets/icon-manage.svg" alt="" width="40" height="40" loading="lazy" />
+                        <h3>Kelola Site</h3>
+                        <p>List semua WordPress site, hapus site lengkap (user, folder, DB, SSL), dan lihat info sistem.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="landing-section landing-gallery" id="intip" aria-labelledby="landing-gallery-title">
+                <div class="landing-gallery-heading">
+                    <div class="landing-section-copy">
+                        <h2 id="landing-gallery-title">Intip tampilannya.</h2>
+                        <p>Tangkapan layar asli dari menu terminal wp-deploy (v1.0.1).</p>
+                    </div>
+                </div>
+                <div class="landing-gallery-track" id="landing-gallery-track" role="region" aria-label="Tangkapan layar menu terminal" tabindex="0">
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Main Menu</h3>
+                            <p>Semua fitur dari satu layar: security, stack, site, caching, cron, performance, hardening, SSH key.</p>
+                        </figcaption>
+                        <img src="assets/screenshots/main-menu.png" alt="Main menu wp-deploy: banner VPS SETUP dan daftar menu" width="760" height="1058" loading="lazy" decoding="async" />
+                    </figure>
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Security Menu</h3>
+                            <p>Basic security, hardening SSH, auto updates, fail2ban WordPress, audit, dan run all.</p>
+                        </figcaption>
+                        <img src="assets/screenshots/security-menu.png" alt="Menu security wp-deploy dengan 11 opsi" width="760" height="1037" loading="lazy" decoding="async" />
+                    </figure>
+                    <figure class="landing-gallery-slide">
+                        <figcaption>
+                            <h3>Add WordPress Site</h3>
+                            <p>Alur menambah site: prompt domain, user, database, lalu instalasi WordPress + SSL.</p>
+                        </figcaption>
+                        <img src="assets/screenshots/add-wordpress-site.png" alt="Alur add WordPress site di wp-deploy" width="760" height="722" loading="lazy" decoding="async" />
+                    </figure>
+                </div>
+            </section>
+
+            <section class="landing-section landing-split" id="cara-mulai" aria-labelledby="landing-steps-title">
+                <div class="landing-section-copy">
+                    <h2 id="landing-steps-title">Mulai dalam 3 langkah.</h2>
+                    <p>SSH ke VPS, jalankan script, ikuti menu. Butuh domain yang sudah diarahkan ke IP VPS untuk SSL.</p>
+                </div>
+                <ol class="landing-steps">
+                    <li><div><h3>SSH ke VPS</h3><p>Login sebagai root. Pastikan Ubuntu 22.04+ atau Debian 11+.</p></div></li>
+                    <li><div><h3>Jalankan script</h3><p><code>bash &lt;(curl -sSL https://raw.githubusercontent.com/agoesset/wp-deploy/main/scripts/install.sh)</code></p></div></li>
+                    <li><div><h3>Pilih menu</h3><p>Ikuti urutan 1 → 2 → 3 → 4 → 5, atau pilih <strong>6</strong> untuk full install sekaligus.</p></div></li>
+                </ol>
+            </section>
+
+            <section class="landing-section landing-split landing-faq" id="sebelum-mulai" aria-labelledby="landing-faq-title">
+                <div class="landing-section-copy">
+                    <h2 id="landing-faq-title">Sebelum mulai.</h2>
+                </div>
+                <div class="landing-faq-list">
+                    <details>
+                        <summary>Apakah butuh control panel?</summary>
+                        <p>Tidak. Semua diatur lewat script — NGINX, PHP-FPM, MariaDB, dan SSL. Tidak ada panel yang harus diinstal atau dirawat.</p>
+                    </details>
+                    <details>
+                        <summary>Bisa untuk lebih dari satu site?</summary>
+                        <p>Bisa. Menu "Add WordPress Site" bisa diulang untuk multi-site, masing-masing dengan user Linux, PHP-FPM pool, database, dan vhost sendiri.</p>
+                    </details>
+                    <details>
+                        <summary>Apakah aman dijalankan berulang?</summary>
+                        <p>Ya. Script idempoten — mengecek file dan service sebelum menimpa, dan membuat backup saat mengubah konfigurasi.</p>
+                    </details>
+                    <details>
+                        <summary>Distro apa yang didukung?</summary>
+                        <p>Ubuntu 22.04+ dan Debian 11+. Butuh akses root dan domain yang sudah diarahkan ke IP VPS untuk SSL Let's Encrypt.</p>
+                    </details>
+                    <details>
+                        <summary>Gratis?</summary>
+                        <p>Gratis dan open source di bawah MIT License. Source code ada di GitHub — kontribusi welcome.</p>
+                    </details>
+                </div>
+            </section>
+
+            <section class="landing-cta" aria-labelledby="landing-cta-title">
+                <div class="landing-section-copy">
+                    <h2 id="landing-cta-title">VPS-mu masih kosong?</h2>
+                    <p>Copy satu perintah, ikuti menunya, dan WordPress-mu online dengan HTTPS, cache, dan cron.</p>
+                    <div class="landing-actions">
+                        <a class="landing-primary" href="https://github.com/agoesset/wp-deploy">Mulai sekarang <span class="landing-primary-arrow" aria-hidden="true"></span></a>
+                        <a class="landing-secondary" href="#cara-mulai">Lihat cara mulai</a>
+                    </div>
+                </div>
+                <img src="assets/mascot.svg" alt="" width="320" height="320" loading="lazy" />
+            </section>
+        </main>
+
+        <footer class="landing-footer">
+            <div class="landing-container landing-footer-inner">
+                <p>wp-deploy — dibuat untuk komunitas WordPress Indonesia.</p>
+                <p><a href="https://github.com/agoesset/wp-deploy">GitHub</a> · <a href="https://github.com/agoesset/wp-deploy/blob/main/LICENSE">MIT License</a></p>
+            </div>
+        </footer>
+    </body>
+</html>

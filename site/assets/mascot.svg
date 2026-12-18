@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" fill="none">
+  <!-- clever little server stack mascot holding a wrench -->
+  <g transform="translate(60 70)">
+    <rect x="20" y="18" width="160" height="46" rx="12" fill="#2c3550" stroke="#5a6a8f" stroke-width="4"/>
+    <rect x="20" y="78" width="160" height="46" rx="12" fill="#2c3550" stroke="#5a6a8f" stroke-width="4"/>
+    <rect x="20" y="138" width="160" height="46" rx="12" fill="#2c3550" stroke="#5a6a8f" stroke-width="4"/>
+    <circle cx="48" cy="41" r="7" fill="#fdc92e"/>
+    <circle cx="48" cy="101" r="7" fill="#1ed25f"/>
+    <circle cx="48" cy="161" r="7" fill="#1455fe"/>
+    <rect x="70" y="36" width="86" height="10" rx="5" fill="#5a6a8f"/>
+    <rect x="70" y="96" width="62" height="10" rx="5" fill="#5a6a8f"/>
+    <rect x="70" y="156" width="74" height="10" rx="5" fill="#5a6a8f"/>
+    <!-- eyes -->
+    <circle cx="86" cy="68" r="8" fill="#fff"/>
+    <circle cx="114" cy="68" r="8" fill="#fff"/>
+    <circle cx="88" cy="70" r="3.5" fill="#181818"/>
+    <circle cx="116" cy="70" r="3.5" fill="#181818"/>
+    <!-- wrench -->
+    <g transform="rotate(-28 200 100)">
+      <rect x="192" y="80" width="12" height="72" rx="6" fill="#fdc92e"/>
+      <path d="M190 78a14 14 0 1021 12l-8-4-6 3-5-4 3-6-4-8a14 14 0 00-1 7z" fill="#fdc92e"/>
+    </g>
+    <!-- little feet -->
+    <rect x="44" y="190" width="36" height="16" rx="8" fill="#2c3550" stroke="#5a6a8f" stroke-width="4"/>
+    <rect x="120" y="190" width="36" height="16" rx="8" fill="#2c3550" stroke="#5a6a8f" stroke-width="4"/>
+  </g>
+</svg>
